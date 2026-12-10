@@ -1,0 +1,100 @@
+[
+  {
+    "id": "SRC-001", "name": "Every source payment has a merchant_id", "dimension": "Completeness", "layer": "source",
+    "severity": "High", "threshold": 0.005, "owner": "Core Payments (source system owner)",
+    "columns": ["src_transactions.merchant_id"],
+    "sql": "SELECT txn_id AS key FROM src_transactions WHERE merchant_id IS NULL",
+    "population": "SELECT COUNT(*) FROM src_transactions"
+  },
+  {
+    "id": "SRC-002", "name": "txn_id is unique in the source feed", "dimension": "Uniqueness", "layer": "source",
+    "severity": "High", "threshold": 0, "owner": "Core Payments (source system owner)",
+    "columns": ["src_transactions.txn_id"],
+    "sql": "SELECT txn_id AS key FROM (SELECT txn_id, ROW_NUMBER() OVER (PARTITION BY txn_id ORDER BY loaded_at) AS rn FROM src_transactions) WHERE rn > 1",
+    "population": "SELECT COUNT(*) FROM src_transactions"
+  },
+  {
+    "id": "SRC-003", "name": "currency is a valid ISO code", "dimension": "Validity", "layer": "source",
+    "severity": "High", "threshold": 0, "owner": "Core Payments (source system owner)",
+    "columns": ["src_transactions.currency"],
+    "sql": "SELECT txn_id AS key FROM src_transactions WHERE currency NOT IN (SELECT currency FROM ref_currencies)",
+    "population": "SELECT COUNT(*) FROM src_transactions"
+  },
+  {
+    "id": "SRC-004", "name": "merchant_id exists in the merchant master", "dimension": "Consistency", "layer": "source",
+    "severity": "Medium", "threshold": 0, "owner": "Core Payments (source system owner)",
+    "columns": ["src_transactions.merchant_id", "src_merchants.merchant_id"],
+    "sql": "SELECT txn_id AS key FROM src_transactions WHERE merchant_id IS NOT NULL AND merchant_id NOT IN (SELECT merchant_id FROM src_merchants)",
+    "population": "SELECT COUNT(*) FROM src_transactions WHERE merchant_id IS NOT NULL"
+  },
+  {
+    "id": "SRC-005", "name": "Rows land within 24 hours of creation", "dimension": "Timeliness", "layer": "source",
+    "severity": "Medium", "threshold": 0.01, "owner": "Core Payments (source system owner)",
+    "columns": ["src_transactions.loaded_at", "src_transactions.created_at"],
+    "sql": "SELECT txn_id AS key FROM src_transactions WHERE (julianday(loaded_at) - julianday(created_at)) * 24 > 24",
+    "population": "SELECT COUNT(*) FROM src_transactions"
+  },
+  {
+    "id": "SRC-006", "name": "amount_minor is a positive whole number", "dimension": "Validity", "layer": "source",
+    "severity": "High", "threshold": 0, "owner": "Core Payments (source system owner)",
+    "columns": ["src_transactions.amount_minor"],
+    "sql": "SELECT txn_id AS key FROM src_transactions WHERE amount_minor IS NULL OR amount_minor <= 0 OR amount_minor <> CAST(amount_minor AS INTEGER)",
+    "population": "SELECT COUNT(*) FROM src_transactions"
+  },
+  {
+    "id": "MAP-001", "name": "Every in-scope source status has a mapping entry", "dimension": "Completeness", "layer": "mapping",
+    "severity": "High", "threshold": 0, "owner": "Data BA (mapping spec owner)",
+    "columns": ["src_transactions.status", "map_status.target_status"],
+    "sql": "SELECT s.txn_id AS key FROM v_src_in_scope s LEFT JOIN map_status m ON m.source_status = s.status WHERE m.source_status IS NULL",
+    "population": "SELECT COUNT(*) FROM v_src_in_scope"
+  },
+  {
+    "id": "MAP-002", "name": "Every valid currency has a positive FX rate", "dimension": "Completeness", "layer": "mapping",
+    "severity": "High", "threshold": 0, "owner": "Data BA (mapping spec owner)",
+    "columns": ["ref_currencies.rate_to_usd", "ref_currencies.minor_exponent"],
+    "sql": "SELECT s.txn_id AS key FROM v_src_in_scope s JOIN ref_currencies c ON c.currency = s.currency WHERE c.rate_to_usd IS NULL OR c.rate_to_usd <= 0 OR c.minor_exponent IS NULL",
+    "population": "SELECT COUNT(*) FROM v_src_in_scope"
+  },
+  {
+    "id": "TRN-001", "name": "amount_usd matches the spec calculation", "dimension": "Accuracy", "layer": "transformation",
+    "severity": "Critical", "threshold": 0, "owner": "Data Engineering (pipeline owner)",
+    "columns": ["tgt_payments.amount_usd"],
+    "sql": "SELECT p.payment_id AS key FROM tgt_payments p JOIN v_expected e ON e.txn_id = p.payment_id WHERE p.amount_usd IS NOT NULL AND ABS(p.amount_usd - e.expected_usd) > 0.01",
+    "population": "SELECT COUNT(*) FROM tgt_payments WHERE amount_usd IS NOT NULL"
+  },
+  {
+    "id": "TRN-002", "name": "Every in-scope source payment lands in target or quarantine", "dimension": "Completeness", "layer": "transformation",
+    "severity": "Critical", "threshold": 0, "owner": "Data Engineering (pipeline owner)",
+    "columns": ["tgt_payments.*"],
+    "sql": "SELECT txn_id AS key FROM v_src_in_scope WHERE txn_id NOT IN (SELECT payment_id FROM tgt_payments) AND txn_id NOT IN (SELECT payment_id FROM qtn_payments)",
+    "population": "SELECT COUNT(*) FROM v_src_in_scope"
+  },
+  {
+    "id": "TRN-003", "name": "payment_id is unique in the target", "dimension": "Uniqueness", "layer": "transformation",
+    "severity": "High", "threshold": 0, "owner": "Data Engineering (pipeline owner)",
+    "columns": ["tgt_payments.payment_id"],
+    "sql": "SELECT payment_id AS key FROM (SELECT payment_id, ROW_NUMBER() OVER (PARTITION BY payment_id ORDER BY loaded_at) AS rn FROM tgt_payments) WHERE rn > 1",
+    "population": "SELECT COUNT(*) FROM tgt_payments"
+  },
+  {
+    "id": "TRN-004", "name": "status is a valid target status", "dimension": "Validity", "layer": "transformation",
+    "severity": "High", "threshold": 0, "owner": "Data Engineering (pipeline owner)",
+    "columns": ["tgt_payments.status"],
+    "sql": "SELECT payment_id AS key FROM tgt_payments WHERE status IS NULL OR status NOT IN ('SETTLED', 'REFUNDED', 'PENDING', 'CHARGEBACK')",
+    "population": "SELECT COUNT(*) FROM tgt_payments"
+  },
+  {
+    "id": "TRN-005", "name": "amount_usd is populated", "dimension": "Completeness", "layer": "transformation",
+    "severity": "High", "threshold": 0, "owner": "Data Engineering (pipeline owner)",
+    "columns": ["tgt_payments.amount_usd"],
+    "sql": "SELECT payment_id AS key FROM tgt_payments WHERE amount_usd IS NULL",
+    "population": "SELECT COUNT(*) FROM tgt_payments"
+  },
+  {
+    "id": "DWN-001", "name": "Every settled payment is in the settlement report", "dimension": "Consistency", "layer": "downstream",
+    "severity": "Critical", "threshold": 0, "owner": "Finance Reporting (report owner)",
+    "columns": ["rpt_settlement_lines.payment_id"],
+    "sql": "SELECT DISTINCT payment_id AS key FROM tgt_payments WHERE status = 'SETTLED' AND payment_id NOT IN (SELECT payment_id FROM rpt_settlement_lines)",
+    "population": "SELECT COUNT(DISTINCT payment_id) FROM tgt_payments WHERE status = 'SETTLED'"
+  }
+]

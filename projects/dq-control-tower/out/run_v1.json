@@ -1,0 +1,632 @@
+{
+  "scenario": "v1",
+  "label": "Before fix",
+  "as_of": "2026-12-03",
+  "row_counts": {
+    "src_transactions": 3025,
+    "tgt_payments": 2701,
+    "qtn_payments": 0,
+    "rpt_settlement_lines": 2303
+  },
+  "rules": [
+    {
+      "id": "SRC-001",
+      "name": "Every source payment has a merchant_id",
+      "dimension": "Completeness",
+      "layer": "source",
+      "severity": "High",
+      "threshold": 0.005,
+      "owner": "Core Payments (source system owner)",
+      "columns": [
+        "src_transactions.merchant_id"
+      ],
+      "sql": "SELECT txn_id AS key FROM src_transactions WHERE merchant_id IS NULL",
+      "failed_rows": 40,
+      "failed_keys": 40,
+      "population": 3025,
+      "fail_rate": 0.01322,
+      "status": "FAIL",
+      "value_at_risk_usd": 15576.23,
+      "unvalued_keys": 0,
+      "sample_keys": [
+        "T000162",
+        "T000337",
+        "T000365",
+        "T000395",
+        "T000522",
+        "T000583",
+        "T000637",
+        "T000660"
+      ],
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-001",
+          "keys": 40
+        }
+      ],
+      "origin_layer": "source"
+    },
+    {
+      "id": "SRC-002",
+      "name": "txn_id is unique in the source feed",
+      "dimension": "Uniqueness",
+      "layer": "source",
+      "severity": "High",
+      "threshold": 0,
+      "owner": "Core Payments (source system owner)",
+      "columns": [
+        "src_transactions.txn_id"
+      ],
+      "sql": "SELECT txn_id AS key FROM (SELECT txn_id, ROW_NUMBER() OVER (PARTITION BY txn_id ORDER BY loaded_at) AS rn FROM src_transactions) WHERE rn > 1",
+      "failed_rows": 25,
+      "failed_keys": 25,
+      "population": 3025,
+      "fail_rate": 0.00826,
+      "status": "FAIL",
+      "value_at_risk_usd": 10101.0,
+      "unvalued_keys": 0,
+      "sample_keys": [
+        "T000643",
+        "T000667",
+        "T000681",
+        "T000733",
+        "T000789",
+        "T000803",
+        "T000886",
+        "T001039"
+      ],
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-002",
+          "keys": 25
+        }
+      ],
+      "origin_layer": "source"
+    },
+    {
+      "id": "SRC-003",
+      "name": "currency is a valid ISO code",
+      "dimension": "Validity",
+      "layer": "source",
+      "severity": "High",
+      "threshold": 0,
+      "owner": "Core Payments (source system owner)",
+      "columns": [
+        "src_transactions.currency"
+      ],
+      "sql": "SELECT txn_id AS key FROM src_transactions WHERE currency NOT IN (SELECT currency FROM ref_currencies)",
+      "failed_rows": 15,
+      "failed_keys": 15,
+      "population": 3025,
+      "fail_rate": 0.00496,
+      "status": "FAIL",
+      "value_at_risk_usd": 0,
+      "unvalued_keys": 15,
+      "sample_keys": [
+        "T000489",
+        "T000659",
+        "T000666",
+        "T000801",
+        "T000945",
+        "T000952",
+        "T001288",
+        "T001821"
+      ],
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-003",
+          "keys": 15
+        }
+      ],
+      "origin_layer": "source"
+    },
+    {
+      "id": "SRC-004",
+      "name": "merchant_id exists in the merchant master",
+      "dimension": "Consistency",
+      "layer": "source",
+      "severity": "Medium",
+      "threshold": 0,
+      "owner": "Core Payments (source system owner)",
+      "columns": [
+        "src_transactions.merchant_id",
+        "src_merchants.merchant_id"
+      ],
+      "sql": "SELECT txn_id AS key FROM src_transactions WHERE merchant_id IS NOT NULL AND merchant_id NOT IN (SELECT merchant_id FROM src_merchants)",
+      "failed_rows": 30,
+      "failed_keys": 30,
+      "population": 2985,
+      "fail_rate": 0.01005,
+      "status": "FAIL",
+      "value_at_risk_usd": 11740.74,
+      "unvalued_keys": 0,
+      "sample_keys": [
+        "T000074",
+        "T000173",
+        "T000228",
+        "T000266",
+        "T000537",
+        "T000551",
+        "T000697",
+        "T000699"
+      ],
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-004",
+          "keys": 30
+        }
+      ],
+      "origin_layer": "source"
+    },
+    {
+      "id": "SRC-005",
+      "name": "Rows land within 24 hours of creation",
+      "dimension": "Timeliness",
+      "layer": "source",
+      "severity": "Medium",
+      "threshold": 0.01,
+      "owner": "Core Payments (source system owner)",
+      "columns": [
+        "src_transactions.loaded_at",
+        "src_transactions.created_at"
+      ],
+      "sql": "SELECT txn_id AS key FROM src_transactions WHERE (julianday(loaded_at) - julianday(created_at)) * 24 > 24",
+      "failed_rows": 20,
+      "failed_keys": 20,
+      "population": 3025,
+      "fail_rate": 0.00661,
+      "status": "WARN",
+      "value_at_risk_usd": 5970.43,
+      "unvalued_keys": 0,
+      "sample_keys": [
+        "T000169",
+        "T000217",
+        "T000662",
+        "T000834",
+        "T001012",
+        "T001014",
+        "T001178",
+        "T001333"
+      ],
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-005",
+          "keys": 20
+        }
+      ],
+      "origin_layer": "source"
+    },
+    {
+      "id": "SRC-006",
+      "name": "amount_minor is a positive whole number",
+      "dimension": "Validity",
+      "layer": "source",
+      "severity": "High",
+      "threshold": 0,
+      "owner": "Core Payments (source system owner)",
+      "columns": [
+        "src_transactions.amount_minor"
+      ],
+      "sql": "SELECT txn_id AS key FROM src_transactions WHERE amount_minor IS NULL OR amount_minor <= 0 OR amount_minor <> CAST(amount_minor AS INTEGER)",
+      "failed_rows": 0,
+      "failed_keys": 0,
+      "population": 3025,
+      "fail_rate": 0.0,
+      "status": "PASS",
+      "value_at_risk_usd": 0,
+      "unvalued_keys": 0,
+      "sample_keys": [],
+      "origin": []
+    },
+    {
+      "id": "MAP-001",
+      "name": "Every in-scope source status has a mapping entry",
+      "dimension": "Completeness",
+      "layer": "mapping",
+      "severity": "High",
+      "threshold": 0,
+      "owner": "Data BA (mapping spec owner)",
+      "columns": [
+        "src_transactions.status",
+        "map_status.target_status"
+      ],
+      "sql": "SELECT s.txn_id AS key FROM v_src_in_scope s LEFT JOIN map_status m ON m.source_status = s.status WHERE m.source_status IS NULL",
+      "failed_rows": 18,
+      "failed_keys": 18,
+      "population": 2746,
+      "fail_rate": 0.00655,
+      "status": "FAIL",
+      "value_at_risk_usd": 6374.11,
+      "unvalued_keys": 0,
+      "sample_keys": [
+        "T000021",
+        "T000103",
+        "T000766",
+        "T000860",
+        "T000912",
+        "T001103",
+        "T001234",
+        "T001408"
+      ],
+      "origin": [
+        {
+          "layer": "mapping",
+          "rule": "MAP-001",
+          "keys": 18
+        }
+      ],
+      "origin_layer": "mapping"
+    },
+    {
+      "id": "MAP-002",
+      "name": "Every valid currency has a positive FX rate",
+      "dimension": "Completeness",
+      "layer": "mapping",
+      "severity": "High",
+      "threshold": 0,
+      "owner": "Data BA (mapping spec owner)",
+      "columns": [
+        "ref_currencies.rate_to_usd",
+        "ref_currencies.minor_exponent"
+      ],
+      "sql": "SELECT s.txn_id AS key FROM v_src_in_scope s JOIN ref_currencies c ON c.currency = s.currency WHERE c.rate_to_usd IS NULL OR c.rate_to_usd <= 0 OR c.minor_exponent IS NULL",
+      "failed_rows": 0,
+      "failed_keys": 0,
+      "population": 2746,
+      "fail_rate": 0.0,
+      "status": "PASS",
+      "value_at_risk_usd": 0,
+      "unvalued_keys": 0,
+      "sample_keys": [],
+      "origin": []
+    },
+    {
+      "id": "TRN-001",
+      "name": "amount_usd matches the spec calculation",
+      "dimension": "Accuracy",
+      "layer": "transformation",
+      "severity": "Critical",
+      "threshold": 0,
+      "owner": "Data Engineering (pipeline owner)",
+      "columns": [
+        "tgt_payments.amount_usd"
+      ],
+      "sql": "SELECT p.payment_id AS key FROM tgt_payments p JOIN v_expected e ON e.txn_id = p.payment_id WHERE p.amount_usd IS NOT NULL AND ABS(p.amount_usd - e.expected_usd) > 0.01",
+      "failed_rows": 464,
+      "failed_keys": 461,
+      "population": 2686,
+      "fail_rate": 0.17275,
+      "status": "FAIL",
+      "value_at_risk_usd": 208321.04,
+      "unvalued_keys": 0,
+      "sample_keys": [
+        "T000002",
+        "T000012",
+        "T000013",
+        "T000014",
+        "T000021",
+        "T000029",
+        "T000039",
+        "T000044"
+      ],
+      "origin": [
+        {
+          "layer": "transformation",
+          "rule": "TRN-001",
+          "keys": 461
+        }
+      ],
+      "origin_layer": "transformation"
+    },
+    {
+      "id": "TRN-002",
+      "name": "Every in-scope source payment lands in target or quarantine",
+      "dimension": "Completeness",
+      "layer": "transformation",
+      "severity": "Critical",
+      "threshold": 0,
+      "owner": "Data Engineering (pipeline owner)",
+      "columns": [
+        "tgt_payments.*"
+      ],
+      "sql": "SELECT txn_id AS key FROM v_src_in_scope WHERE txn_id NOT IN (SELECT payment_id FROM tgt_payments) AND txn_id NOT IN (SELECT payment_id FROM qtn_payments)",
+      "failed_rows": 70,
+      "failed_keys": 70,
+      "population": 2746,
+      "fail_rate": 0.02549,
+      "status": "FAIL",
+      "value_at_risk_usd": 27316.97,
+      "unvalued_keys": 0,
+      "sample_keys": [
+        "T000074",
+        "T000162",
+        "T000173",
+        "T000228",
+        "T000266",
+        "T000337",
+        "T000365",
+        "T000395"
+      ],
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-001",
+          "keys": 40
+        },
+        {
+          "layer": "source",
+          "rule": "SRC-004",
+          "keys": 30
+        }
+      ],
+      "origin_layer": "source"
+    },
+    {
+      "id": "TRN-003",
+      "name": "payment_id is unique in the target",
+      "dimension": "Uniqueness",
+      "layer": "transformation",
+      "severity": "High",
+      "threshold": 0,
+      "owner": "Data Engineering (pipeline owner)",
+      "columns": [
+        "tgt_payments.payment_id"
+      ],
+      "sql": "SELECT payment_id AS key FROM (SELECT payment_id, ROW_NUMBER() OVER (PARTITION BY payment_id ORDER BY loaded_at) AS rn FROM tgt_payments) WHERE rn > 1",
+      "failed_rows": 25,
+      "failed_keys": 25,
+      "population": 2701,
+      "fail_rate": 0.00926,
+      "status": "FAIL",
+      "value_at_risk_usd": 10101.0,
+      "unvalued_keys": 0,
+      "sample_keys": [
+        "T000643",
+        "T000667",
+        "T000681",
+        "T000733",
+        "T000789",
+        "T000803",
+        "T000886",
+        "T001039"
+      ],
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-002",
+          "keys": 25
+        }
+      ],
+      "origin_layer": "source"
+    },
+    {
+      "id": "TRN-004",
+      "name": "status is a valid target status",
+      "dimension": "Validity",
+      "layer": "transformation",
+      "severity": "High",
+      "threshold": 0,
+      "owner": "Data Engineering (pipeline owner)",
+      "columns": [
+        "tgt_payments.status"
+      ],
+      "sql": "SELECT payment_id AS key FROM tgt_payments WHERE status IS NULL OR status NOT IN ('SETTLED', 'REFUNDED', 'PENDING', 'CHARGEBACK')",
+      "failed_rows": 18,
+      "failed_keys": 18,
+      "population": 2701,
+      "fail_rate": 0.00666,
+      "status": "FAIL",
+      "value_at_risk_usd": 6374.11,
+      "unvalued_keys": 0,
+      "sample_keys": [
+        "T000021",
+        "T000103",
+        "T000766",
+        "T000860",
+        "T000912",
+        "T001103",
+        "T001234",
+        "T001408"
+      ],
+      "origin": [
+        {
+          "layer": "mapping",
+          "rule": "MAP-001",
+          "keys": 18
+        }
+      ],
+      "origin_layer": "mapping"
+    },
+    {
+      "id": "TRN-005",
+      "name": "amount_usd is populated",
+      "dimension": "Completeness",
+      "layer": "transformation",
+      "severity": "High",
+      "threshold": 0,
+      "owner": "Data Engineering (pipeline owner)",
+      "columns": [
+        "tgt_payments.amount_usd"
+      ],
+      "sql": "SELECT payment_id AS key FROM tgt_payments WHERE amount_usd IS NULL",
+      "failed_rows": 15,
+      "failed_keys": 15,
+      "population": 2701,
+      "fail_rate": 0.00555,
+      "status": "FAIL",
+      "value_at_risk_usd": 0,
+      "unvalued_keys": 15,
+      "sample_keys": [
+        "T000489",
+        "T000659",
+        "T000666",
+        "T000801",
+        "T000945",
+        "T000952",
+        "T001288",
+        "T001821"
+      ],
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-003",
+          "keys": 15
+        }
+      ],
+      "origin_layer": "source"
+    },
+    {
+      "id": "DWN-001",
+      "name": "Every settled payment is in the settlement report",
+      "dimension": "Consistency",
+      "layer": "downstream",
+      "severity": "Critical",
+      "threshold": 0,
+      "owner": "Finance Reporting (report owner)",
+      "columns": [
+        "rpt_settlement_lines.payment_id"
+      ],
+      "sql": "SELECT DISTINCT payment_id AS key FROM tgt_payments WHERE status = 'SETTLED' AND payment_id NOT IN (SELECT payment_id FROM rpt_settlement_lines)",
+      "failed_rows": 19,
+      "failed_keys": 19,
+      "population": 2299,
+      "fail_rate": 0.00826,
+      "status": "FAIL",
+      "value_at_risk_usd": 5507.0,
+      "unvalued_keys": 0,
+      "sample_keys": [
+        "T000169",
+        "T000217",
+        "T000662",
+        "T000834",
+        "T001012",
+        "T001014",
+        "T001178",
+        "T001333"
+      ],
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-005",
+          "keys": 19
+        }
+      ],
+      "origin_layer": "source"
+    }
+  ],
+  "reconciliation": [
+    {
+      "currency": "EUR",
+      "source_count": 445,
+      "target_count": 436,
+      "quarantine_count": 0,
+      "count_diff": -9,
+      "expected_usd": 217290.42,
+      "target_usd": 214811.17,
+      "usd_diff": -2479.25,
+      "unvalued_rows": 0,
+      "balanced": false
+    },
+    {
+      "currency": "EURO",
+      "source_count": 4,
+      "target_count": 4,
+      "quarantine_count": 0,
+      "count_diff": 0,
+      "expected_usd": 0.0,
+      "target_usd": 0.0,
+      "usd_diff": 0.0,
+      "unvalued_rows": 4,
+      "balanced": false
+    },
+    {
+      "currency": "GBP",
+      "source_count": 481,
+      "target_count": 476,
+      "quarantine_count": 0,
+      "count_diff": -5,
+      "expected_usd": 284949.04,
+      "target_usd": 281163.07,
+      "usd_diff": -3785.97,
+      "unvalued_rows": 0,
+      "balanced": false
+    },
+    {
+      "currency": "INR",
+      "source_count": 451,
+      "target_count": 444,
+      "quarantine_count": 0,
+      "count_diff": -7,
+      "expected_usd": 2417.76,
+      "target_usd": 2371.61,
+      "usd_diff": -46.15,
+      "unvalued_rows": 0,
+      "balanced": false
+    },
+    {
+      "currency": "JPY",
+      "source_count": 469,
+      "target_count": 464,
+      "quarantine_count": 0,
+      "count_diff": -5,
+      "expected_usd": 212832.25,
+      "target_usd": 2093.91,
+      "usd_diff": -210738.34,
+      "unvalued_rows": 0,
+      "balanced": false
+    },
+    {
+      "currency": "SGD",
+      "source_count": 442,
+      "target_count": 428,
+      "quarantine_count": 0,
+      "count_diff": -14,
+      "expected_usd": 149151.7,
+      "target_usd": 144362.77,
+      "usd_diff": -4788.93,
+      "unvalued_rows": 0,
+      "balanced": false
+    },
+    {
+      "currency": "US$",
+      "source_count": 6,
+      "target_count": 6,
+      "quarantine_count": 0,
+      "count_diff": 0,
+      "expected_usd": 0.0,
+      "target_usd": 0.0,
+      "usd_diff": 0.0,
+      "unvalued_rows": 6,
+      "balanced": false
+    },
+    {
+      "currency": "USD",
+      "source_count": 443,
+      "target_count": 438,
+      "quarantine_count": 0,
+      "count_diff": -5,
+      "expected_usd": 198427.97,
+      "target_usd": 195748.58,
+      "usd_diff": -2679.39,
+      "unvalued_rows": 0,
+      "balanced": false
+    },
+    {
+      "currency": "XXX",
+      "source_count": 5,
+      "target_count": 5,
+      "quarantine_count": 0,
+      "count_diff": 0,
+      "expected_usd": 0.0,
+      "target_usd": 0.0,
+      "usd_diff": 0.0,
+      "unvalued_rows": 5,
+      "balanced": false
+    }
+  ]
+}

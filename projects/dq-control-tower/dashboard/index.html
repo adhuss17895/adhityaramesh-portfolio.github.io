@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payments DQ Control Tower · Adhitya Ramesh</title>
+<meta name="description" content="A data-quality control tower for a synthetic payments pipeline: 14 SQL rules, root cause traced to source, mapping, transformation or downstream, reconciliation and an issue register with ageing and turnaround.">
+<meta name="theme-color" content="#070D11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="back" href="../../../#projects">← Portfolio</a>
+    <a class="back" href="https://github.com/adhuss17895/adhityaramesh-portfolio.github.io/tree/main/projects/dq-control-tower" target="_blank" rel="noopener">Code and docs ↗</a>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="intro">
+    <p class="kicker">Portfolio project · data quality</p>
+    <h1>Payments DQ Control Tower</h1>
+    <p class="lede">A payments feed moves from a source system through a mapping spec and a transformation into a daily settlement report. Fourteen SQL rules check it, every failure is traced back to the layer where it started, and a fix is only closed when the re-run proves it.</p>
+    <p class="note">Synthetic data generated from a fixed seed. Defects are injected on purpose so the checks can be tested against a known answer. Dates are simulated review dates. Personal portfolio work, not employer data.</p>
+  </section>
+
+  <div class="switch" role="group" aria-label="Choose run">
+    <button type="button" data-run="v1" aria-pressed="true">Before fix <span>3 Dec 2026</span></button>
+    <button type="button" data-run="v2" aria-pressed="false">After fix <span>10 Dec 2026</span></button>
+  </div>
+  <p id="run-summary" class="run-summary" aria-live="polite"></p>
+
+  <section aria-labelledby="h-kpi">
+    <h2 id="h-kpi" class="sr">Headline numbers</h2>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section aria-labelledby="h-layers" class="panel">
+    <div class="panel__head">
+      <h2 id="h-layers">Where the failures started</h2>
+      <p>Each failing rule is traced through the source-to-target mapping to the earliest layer that flags the same rows on a column it depends on.</p>
+    </div>
+    <ol class="layers" id="layers"></ol>
+    <div class="table-wrap">
+      <table id="trace">
+        <caption class="sr">Origin of each failing rule</caption>
+        <thead><tr><th scope="col">Failing rule</th><th scope="col">Rows</th><th scope="col">Started in</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section aria-labelledby="h-dim" class="panel">
+      <div class="panel__head"><h2 id="h-dim">Scorecard by dimension</h2><p>Rules passing, per data-quality dimension.</p></div>
+      <ul class="dims" id="dims"></ul>
+    </section>
+    <section aria-labelledby="h-recon" class="panel">
+      <div class="panel__head"><h2 id="h-recon">Reconciliation by currency</h2><p>In-scope source payments against target plus quarantine. Value is compared with the spec calculation.</p></div>
+      <div class="table-wrap">
+        <table id="recon">
+          <caption class="sr">Source to target reconciliation</caption>
+          <thead><tr><th scope="col">Currency</th><th scope="col" class="num">Source</th><th scope="col" class="num">Target</th><th scope="col" class="num">Quarantine</th><th scope="col" class="num">USD gap</th><th scope="col">Result</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section aria-labelledby="h-rules" class="panel">
+    <div class="panel__head"><h2 id="h-rules">Rule results</h2><p>Select a rule to see its SQL, sample keys and origin.</p></div>
+    <div class="table-wrap">
+      <table id="rules" class="clickable">
+        <caption class="sr">All rules for the selected run</caption>
+        <thead><tr><th scope="col">Rule</th><th scope="col">Check</th><th scope="col">Layer</th><th scope="col">Dimension</th><th scope="col" class="num">Failing rows</th><th scope="col" class="num">Rate</th><th scope="col">Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="detail" class="detail" hidden tabindex="-1"></div>
+  </section>
+
+  <section aria-labelledby="h-reg" class="panel">
+    <div class="panel__head">
+      <h2 id="h-reg">Issue register</h2>
+      <p>Both runs combined. Ageing for open issues, turnaround (TAT) for closed ones.</p>
+    </div>
+    <div class="mi" id="mi"></div>
+    <div class="filters" role="group" aria-label="Filter issues">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="Open" aria-pressed="false">Open</button>
+      <button type="button" data-filter="Closed" aria-pressed="false">Closed</button>
+    </div>
+    <div class="table-wrap">
+      <table id="register">
+        <caption class="sr">DQ issue register</caption>
+        <thead><tr><th scope="col">Issue</th><th scope="col">Severity</th><th scope="col">Started in</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col" class="num">Age / TAT</th><th scope="col">Closure evidence</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-map" class="panel">
+    <details>
+      <summary><h2 id="h-map">Source-to-target mapping spec</h2></summary>
+      <div class="table-wrap">
+        <table id="mapping">
+          <caption class="sr">Mapping spec used for lineage</caption>
+          <thead><tr><th scope="col">Target column</th><th scope="col">Comes from</th><th scope="col">Business rule</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Built with Python (standard library) and SQLite. Rebuild this page's data with <code>python dq.py demo</code>. <a href="../../../">Adhitya Ramesh</a></p>
+</footer>
+<noscript><p class="wrap">This dashboard needs JavaScript to draw its tables. The raw results are in the repository's <code>out/</code> folder.</p></noscript>
+<script src="data.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
