@@ -1,0 +1,6 @@
+code,in_scope,description
+CAPTURED,1,Payment captured
+REFUNDED,1,Payment refunded
+PENDING,1,Awaiting capture
+CHARGEBACK,1,Disputed and reversed by the issuer
+FAILED,0,Authorisation failed; excluded from settlement

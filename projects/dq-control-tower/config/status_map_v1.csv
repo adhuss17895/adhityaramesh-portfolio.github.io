@@ -1,0 +1,4 @@
+source_status,target_status
+CAPTURED,SETTLED
+REFUNDED,REFUNDED
+PENDING,PENDING

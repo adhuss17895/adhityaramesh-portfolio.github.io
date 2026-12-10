@@ -1,0 +1,12 @@
+target_column,source_columns,business_rule
+tgt_payments.payment_id,src_transactions.txn_id,One row per txn_id; replayed rows are de-duplicated on the earliest loaded_at
+tgt_payments.merchant_id,src_transactions.merchant_id,Copied as is; rows without a merchant_id go to quarantine
+tgt_payments.merchant_country,src_transactions.merchant_id;src_merchants.country,Left join on merchant_id; UNKNOWN when the merchant is not onboarded
+tgt_payments.payment_date,src_transactions.created_at,Date part of created_at (UTC)
+tgt_payments.currency,src_transactions.currency,Must be an ISO code in ref_currencies; otherwise quarantine
+tgt_payments.amount_local,src_transactions.amount_minor;ref_currencies.minor_exponent,amount_minor / 10^minor_exponent
+tgt_payments.amount_usd,src_transactions.amount_minor;src_transactions.currency;ref_currencies.minor_exponent;ref_currencies.rate_to_usd,amount_local * rate_to_usd; rounded to 2 dp
+tgt_payments.status,src_transactions.status;map_status.target_status,Mapped through the status value map; every in-scope source status must have an entry
+tgt_payments.loaded_at,src_transactions.loaded_at,Copied as is
+tgt_payments.*,src_transactions.*,Every in-scope source payment lands in tgt_payments or qtn_payments exactly once
+rpt_settlement_lines.payment_id,tgt_payments.payment_id;tgt_payments.status;tgt_payments.loaded_at,Every SETTLED payment appears in the settlement report; the report is restated when late rows arrive

@@ -1,0 +1,322 @@
+{
+  "as_of": "2026-12-10",
+  "mi": {
+    "open": 5,
+    "closed": 7,
+    "avg_tat_days": 7.0,
+    "oldest_open_days": 7,
+    "open_by_severity": {
+      "Critical": 0,
+      "High": 3,
+      "Medium": 2,
+      "Low": 0
+    }
+  },
+  "issues": [
+    {
+      "issue_id": "DQI-SRC-001",
+      "rule": "SRC-001",
+      "title": "Every source payment has a merchant_id",
+      "dimension": "Completeness",
+      "severity": "High",
+      "owner": "Core Payments (source system owner)",
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-001",
+          "keys": 40
+        }
+      ],
+      "origin_layer": "source",
+      "first_seen": "2026-12-03",
+      "status": "Open",
+      "closed_on": null,
+      "age_days": 7,
+      "tat_days": null,
+      "rows_at_detection": 40,
+      "rows_now": 40,
+      "value_at_risk_usd": 15576.23,
+      "closure_evidence": "SRC-001 still failing on 2026-12-10: 40 rows (FAIL)"
+    },
+    {
+      "issue_id": "DQI-SRC-002",
+      "rule": "SRC-002",
+      "title": "txn_id is unique in the source feed",
+      "dimension": "Uniqueness",
+      "severity": "High",
+      "owner": "Core Payments (source system owner)",
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-002",
+          "keys": 25
+        }
+      ],
+      "origin_layer": "source",
+      "first_seen": "2026-12-03",
+      "status": "Open",
+      "closed_on": null,
+      "age_days": 7,
+      "tat_days": null,
+      "rows_at_detection": 25,
+      "rows_now": 25,
+      "value_at_risk_usd": 10101.0,
+      "closure_evidence": "SRC-002 still failing on 2026-12-10: 25 rows (FAIL)"
+    },
+    {
+      "issue_id": "DQI-SRC-003",
+      "rule": "SRC-003",
+      "title": "currency is a valid ISO code",
+      "dimension": "Validity",
+      "severity": "High",
+      "owner": "Core Payments (source system owner)",
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-003",
+          "keys": 15
+        }
+      ],
+      "origin_layer": "source",
+      "first_seen": "2026-12-03",
+      "status": "Open",
+      "closed_on": null,
+      "age_days": 7,
+      "tat_days": null,
+      "rows_at_detection": 15,
+      "rows_now": 15,
+      "value_at_risk_usd": 0,
+      "closure_evidence": "SRC-003 still failing on 2026-12-10: 15 rows (FAIL)"
+    },
+    {
+      "issue_id": "DQI-SRC-004",
+      "rule": "SRC-004",
+      "title": "merchant_id exists in the merchant master",
+      "dimension": "Consistency",
+      "severity": "Medium",
+      "owner": "Core Payments (source system owner)",
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-004",
+          "keys": 30
+        }
+      ],
+      "origin_layer": "source",
+      "first_seen": "2026-12-03",
+      "status": "Open",
+      "closed_on": null,
+      "age_days": 7,
+      "tat_days": null,
+      "rows_at_detection": 30,
+      "rows_now": 30,
+      "value_at_risk_usd": 11740.74,
+      "closure_evidence": "SRC-004 still failing on 2026-12-10: 30 rows (FAIL)"
+    },
+    {
+      "issue_id": "DQI-SRC-005",
+      "rule": "SRC-005",
+      "title": "Rows land within 24 hours of creation",
+      "dimension": "Timeliness",
+      "severity": "Medium",
+      "owner": "Core Payments (source system owner)",
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-005",
+          "keys": 20
+        }
+      ],
+      "origin_layer": "source",
+      "first_seen": "2026-12-03",
+      "status": "Open",
+      "closed_on": null,
+      "age_days": 7,
+      "tat_days": null,
+      "rows_at_detection": 20,
+      "rows_now": 20,
+      "value_at_risk_usd": 5970.43,
+      "closure_evidence": "SRC-005 still failing on 2026-12-10: 20 rows (WARN)"
+    },
+    {
+      "issue_id": "DQI-MAP-001",
+      "rule": "MAP-001",
+      "title": "Every in-scope source status has a mapping entry",
+      "dimension": "Completeness",
+      "severity": "High",
+      "owner": "Data BA (mapping spec owner)",
+      "origin": [
+        {
+          "layer": "mapping",
+          "rule": "MAP-001",
+          "keys": 18
+        }
+      ],
+      "origin_layer": "mapping",
+      "first_seen": "2026-12-03",
+      "status": "Closed",
+      "closed_on": "2026-12-10",
+      "age_days": null,
+      "tat_days": 7,
+      "rows_at_detection": 18,
+      "rows_now": 0,
+      "value_at_risk_usd": 6374.11,
+      "closure_evidence": "MAP-001 re-run on 2026-12-10: 0 failing rows"
+    },
+    {
+      "issue_id": "DQI-TRN-001",
+      "rule": "TRN-001",
+      "title": "amount_usd matches the spec calculation",
+      "dimension": "Accuracy",
+      "severity": "Critical",
+      "owner": "Data Engineering (pipeline owner)",
+      "origin": [
+        {
+          "layer": "transformation",
+          "rule": "TRN-001",
+          "keys": 461
+        }
+      ],
+      "origin_layer": "transformation",
+      "first_seen": "2026-12-03",
+      "status": "Closed",
+      "closed_on": "2026-12-10",
+      "age_days": null,
+      "tat_days": 7,
+      "rows_at_detection": 464,
+      "rows_now": 0,
+      "value_at_risk_usd": 208321.04,
+      "closure_evidence": "TRN-001 re-run on 2026-12-10: 0 failing rows"
+    },
+    {
+      "issue_id": "DQI-TRN-002",
+      "rule": "TRN-002",
+      "title": "Every in-scope source payment lands in target or quarantine",
+      "dimension": "Completeness",
+      "severity": "Critical",
+      "owner": "Data Engineering (pipeline owner)",
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-001",
+          "keys": 40
+        },
+        {
+          "layer": "source",
+          "rule": "SRC-004",
+          "keys": 30
+        }
+      ],
+      "origin_layer": "source",
+      "first_seen": "2026-12-03",
+      "status": "Closed",
+      "closed_on": "2026-12-10",
+      "age_days": null,
+      "tat_days": 7,
+      "rows_at_detection": 70,
+      "rows_now": 0,
+      "value_at_risk_usd": 27316.97,
+      "closure_evidence": "TRN-002 re-run on 2026-12-10: 0 failing rows"
+    },
+    {
+      "issue_id": "DQI-TRN-003",
+      "rule": "TRN-003",
+      "title": "payment_id is unique in the target",
+      "dimension": "Uniqueness",
+      "severity": "High",
+      "owner": "Data Engineering (pipeline owner)",
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-002",
+          "keys": 25
+        }
+      ],
+      "origin_layer": "source",
+      "first_seen": "2026-12-03",
+      "status": "Closed",
+      "closed_on": "2026-12-10",
+      "age_days": null,
+      "tat_days": 7,
+      "rows_at_detection": 25,
+      "rows_now": 0,
+      "value_at_risk_usd": 10101.0,
+      "closure_evidence": "TRN-003 re-run on 2026-12-10: 0 failing rows"
+    },
+    {
+      "issue_id": "DQI-TRN-004",
+      "rule": "TRN-004",
+      "title": "status is a valid target status",
+      "dimension": "Validity",
+      "severity": "High",
+      "owner": "Data Engineering (pipeline owner)",
+      "origin": [
+        {
+          "layer": "mapping",
+          "rule": "MAP-001",
+          "keys": 18
+        }
+      ],
+      "origin_layer": "mapping",
+      "first_seen": "2026-12-03",
+      "status": "Closed",
+      "closed_on": "2026-12-10",
+      "age_days": null,
+      "tat_days": 7,
+      "rows_at_detection": 18,
+      "rows_now": 0,
+      "value_at_risk_usd": 6374.11,
+      "closure_evidence": "TRN-004 re-run on 2026-12-10: 0 failing rows"
+    },
+    {
+      "issue_id": "DQI-TRN-005",
+      "rule": "TRN-005",
+      "title": "amount_usd is populated",
+      "dimension": "Completeness",
+      "severity": "High",
+      "owner": "Data Engineering (pipeline owner)",
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-003",
+          "keys": 15
+        }
+      ],
+      "origin_layer": "source",
+      "first_seen": "2026-12-03",
+      "status": "Closed",
+      "closed_on": "2026-12-10",
+      "age_days": null,
+      "tat_days": 7,
+      "rows_at_detection": 15,
+      "rows_now": 0,
+      "value_at_risk_usd": 0,
+      "closure_evidence": "TRN-005 re-run on 2026-12-10: 0 failing rows"
+    },
+    {
+      "issue_id": "DQI-DWN-001",
+      "rule": "DWN-001",
+      "title": "Every settled payment is in the settlement report",
+      "dimension": "Consistency",
+      "severity": "Critical",
+      "owner": "Finance Reporting (report owner)",
+      "origin": [
+        {
+          "layer": "source",
+          "rule": "SRC-005",
+          "keys": 19
+        }
+      ],
+      "origin_layer": "source",
+      "first_seen": "2026-12-03",
+      "status": "Closed",
+      "closed_on": "2026-12-10",
+      "age_days": null,
+      "tat_days": 7,
+      "rows_at_detection": 19,
+      "rows_now": 0,
+      "value_at_risk_usd": 5507.0,
+      "closure_evidence": "DWN-001 re-run on 2026-12-10: 0 failing rows"
+    }
+  ]
+}
