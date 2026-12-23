@@ -36,7 +36,6 @@
     <li><a href="#top" data-rail="top"><span class="rail__node"></span><span class="rail__label">Intro</span></a></li>
     <li><a href="#work" data-rail="work"><span class="rail__node"></span><span class="rail__label">Work</span></a></li>
     <li><a href="#projects" data-rail="projects"><span class="rail__node"></span><span class="rail__label">Projects</span></a></li>
-    <li><a href="#building" data-rail="building"><span class="rail__node"></span><span class="rail__label">Building now</span></a></li>
     <li><a href="#experience" data-rail="experience"><span class="rail__node"></span><span class="rail__label">Experience</span></a></li>
     <li><a href="#skills" data-rail="skills"><span class="rail__node"></span><span class="rail__label">Skills</span></a></li>
     <li><a href="#contact" data-rail="contact"><span class="rail__node rail__node--end"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span class="rail__label">Contact</span></a></li>
@@ -50,7 +49,6 @@
       <ul>
         <li><a href="#work">Work</a></li>
         <li><a href="#projects">Projects</a></li>
-        <li><a href="#building">Building now</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
@@ -163,143 +161,31 @@
     <div class="wrap">
       <div class="head">
         <span class="kicker">02 / Projects</span>
-        <h2 data-split>Projects I built</h2>
-        <p>An AI-agent product I run, plus analytics and machine-learning projects with public code. Filter by the kind of work you care about.</p>
+        <h2 data-split>A project I built</h2>
+        <p>A working data-quality control for a payments feed, built on synthetic data, with public code and a live dashboard.</p>
       </div>
 
       <article class="feature spot" data-reveal>
         <div>
-          <span class="label">Own product · AI agents</span>
-          <h3>Rezmate</h3>
-          <p>A digital product of profession-ready, erase-and-fill resume templates, built and run by me. Three Claude Code agents take a new profession from market research to a ready-to-publish Etsy listing, with my approval required at each checkpoint.</p>
-          <ul>
-            <li>Researches 5–8 real job ads per profession and extracts the 16 keywords that appear in 3 or more.</li>
-            <li>Builds 3 designs, each with 10 documents in PDF and Word, on A4 and US Letter.</li>
-            <li>Runs its own QA before anything ships: page fit in real Microsoft Word, reading order in 3 PDF parsers, and ATS scoring (94–95, grade A).</li>
-          </ul>
-          <div class="tags"><span class="tag">Claude Code</span><span class="tag">Agent memory</span><span class="tag">Human-in-the-loop</span><span class="tag">Python</span><span class="tag">JavaScript</span><span class="tag">QA automation</span></div>
-        </div>
-        <div class="agents">
-          <div class="agent"><b>digital-product-process</b><p>Research → build → Etsy draft → go live, with three approval checkpoints.</p></div>
-          <div class="agent"><b>career-template-designer</b><p>Researches one role and builds its full template pack with ATS checks.</p></div>
-          <div class="agent"><b>etsy-shop-manager</b><p>Looks after the live shop: orders, messages, reviews and listing rules.</p></div>
-          <svg class="pipe" viewBox="0 0 520 74" role="img" aria-label="Rezmate flow: research, build, QA, owner approval, listing">
-            <path class="link" d="M52 30 H468"/>
-            <path class="flowline" d="M52 30 H468"/>
-            <circle class="pkt" r="4" cx="52" cy="30"><animate attributeName="cx" values="52;468" dur="3.2s" repeatCount="indefinite"/></circle>
-            <circle class="node hot" cx="52" cy="30" r="9"/><text x="52" y="62" text-anchor="middle">research</text>
-            <circle class="node" cx="156" cy="30" r="9"/><text x="156" y="62" text-anchor="middle">build</text>
-            <circle class="node" cx="260" cy="30" r="9"/><text x="260" y="62" text-anchor="middle">QA</text>
-            <circle class="node" cx="364" cy="30" r="9"/><text x="364" y="62" text-anchor="middle">approval</text>
-            <circle class="node hot" cx="468" cy="30" r="9"/><text x="468" y="62" text-anchor="middle">listing</text>
-          </svg>
-        </div>
-      </article>
-
-      <div class="filters" role="group" aria-label="Filter projects"><button type="button" class="fchip" data-filter="all" aria-pressed="true">All <span>11</span></button><button type="button" class="fchip" data-filter="biz" aria-pressed="false">Business &amp; KPIs <span>5</span></button><button type="button" class="fchip" data-filter="dash" aria-pressed="false">Dashboards <span>6</span></button><button type="button" class="fchip" data-filter="ml" aria-pressed="false">Machine learning <span>3</span></button><button type="button" class="fchip" data-filter="auto" aria-pressed="false">Automation <span>1</span></button></div>
-      <div class="minor" id="project-grid">
-        <article class="spot" data-reveal data-cat="biz dash">
           <span class="label">Data quality · 2026</span>
           <h3>Payments DQ control tower</h3>
           <p>Fourteen SQL rules check a synthetic payments feed from source to settlement report. Each failure is traced through the source-to-target mapping to the layer where it started, reconciled by currency, and closed only when a re-run proves the fix (12 of 14 rules failing before, 0 outside the source after).</p>
           <div class="tags"><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">Source-to-target mapping</span><span class="tag">Reconciliation</span><span class="tag">DQ MI</span></div>
           <div class="links"><a href="projects/dq-control-tower/dashboard/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3z"/><path d="M3 9h18M9 21V9"/></svg>Live dashboard</a><a href="https://github.com/adhuss17895/adhityaramesh-portfolio.github.io/tree/main/projects/dq-control-tower" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a></div>
-        </article>
-        <article class="spot" data-reveal data-cat="auto">
-          <span class="label">Automation · 2026</span>
-          <h3>Job-search and resume pipeline</h3>
-          <p>Searches LinkedIn and job boards for 20 target titles, scores fit from each job description, tailors a resume per job from one fact file and ATS-checks every version.</p>
-          <div class="tags"><span class="tag">Python</span><span class="tag">ATS checks</span><span class="tag">Excel</span></div>
-        </article>
-        <article class="spot" data-reveal data-cat="biz dash">
-          <span class="label">MeriSKILL internship · 2024</span>
-          <h3>Employee attrition analysis</h3>
-          <p>Analysed a client company's steep attrition rate and built a Power BI report on the factors behind it (age, active employees, attrition count), with recommendations to bring it down.</p>
-          <div class="tags"><span class="tag">Power BI</span><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">KPIs</span></div>
-          <div class="links"><a href="https://github.com/adhuss17895/HR-Attrition-Analysis-Report" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a></div>
-        </article>
-        <article class="spot" data-reveal data-cat="biz dash">
-          <span class="label">PwC Switzerland job simulation · 2024</span>
-          <h3>Power BI KPIs for a client</h3>
-          <p>Worked through a client's reporting needs, defined KPIs and built Power BI dashboards on performance and gender balance, with insights and recommended actions.</p>
-          <div class="tags"><span class="tag">Power BI</span><span class="tag">KPI definition</span><span class="tag">Storytelling</span></div>
-          <div class="links"><a href="https://github.com/adhuss17895/PwC-Digital-Marketing" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a></div>
-        </article>
-        <article class="spot" data-reveal data-cat="biz dash">
-          <span class="label">Analytics · 2024</span>
-          <h3>Walmart sales analysis, Q1 2019</h3>
-          <p>End-to-end analysis of Walmart sales and product data: custom SQL queries to pull the data, exploratory analysis in Python and a Power BI dashboard of sales metrics.</p>
-          <div class="tags"><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">Power BI</span></div>
-          <div class="links"><a href="https://github.com/adhuss17895/Walmart-Sales-Analytics" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a></div>
-        </article>
-        <article class="spot" data-reveal data-cat="biz">
-          <span class="label">Analytics · 2024</span>
-          <h3>Digital ad performance</h3>
-          <p>Analysed paid-media data across Google Ads, Facebook and LinkedIn, built a CTR, CPC and ROAS dashboard and a budget plan projected to lift ROAS by 20%.</p>
-          <div class="tags"><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">Power BI</span></div>
-        </article>
-        <article class="spot" data-reveal data-cat="dash">
-          <span class="label">Analytics · 2024</span>
-          <h3>London bike sharing, end to end</h3>
-          <p>Cleaned and analysed a public UK bike-sharing dataset in Python and published a Tableau dashboard of rides, moving averages and the effect of weather and season.</p>
-          <div class="tags"><span class="tag">Python</span><span class="tag">Tableau</span><span class="tag">EDA</span></div>
-          <div class="links"><a href="https://github.com/adhuss17895/LondonBIkeRides_E2E" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a><a href="https://public.tableau.com/app/profile/adhitya.ramesh/viz/LondonBikeRides_17113734877340/London_Bike_Rides" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>Live dashboard</a></div>
-        </article>
-        <article class="spot" data-reveal data-cat="dash">
-          <span class="label">Dashboard · 2024</span>
-          <h3>US sales dashboard</h3>
-          <p>Power BI dashboard of total sales and quantity ordered, broken down by city, month and day across the United States, with data prepared in Power Query.</p>
-          <div class="tags"><span class="tag">Power BI</span><span class="tag">Power Query</span></div>
-          <div class="links"><a href="https://github.com/adhuss17895/Sales-Analysis" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a></div>
-        </article>
-        <article class="spot" data-reveal data-cat="ml">
-          <span class="label">British Airways job simulation (Forage) · 2024</span>
-          <h3>Review sentiment and booking prediction</h3>
-          <p>Scraped and classified customer reviews by sentiment, then modelled which factors drive a successful flight booking, and presented the findings.</p>
-          <div class="tags"><span class="tag">Python</span><span class="tag">scikit-learn</span><span class="tag">SQL</span></div>
-          <div class="links"><a href="https://github.com/adhuss17895/British-Airways" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a></div>
-        </article>
-        <article class="spot" data-reveal data-cat="ml">
-          <span class="label">Machine learning · 2023</span>
-          <h3>Used car price prediction</h3>
-          <p>Exploratory analysis and a regression model that predicts used-car prices from brand, model, year and engine size, reaching about 95% accuracy.</p>
-          <div class="tags"><span class="tag">Python</span><span class="tag">pandas</span><span class="tag">Matplotlib</span></div>
-          <div class="links"><a href="https://github.com/adhuss17895/IBM-Used-Car-Price-Prediction" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a></div>
-        </article>
-        <article class="spot" data-reveal data-cat="ml">
-          <span class="label">Machine learning · 2023</span>
-          <h3>Housing price prediction</h3>
-          <p>Predictive model of house prices from suburb, council area, bedrooms and floor area, built in R and Python with 84.25% accuracy, visualised in Tableau.</p>
-          <div class="tags"><span class="tag">R</span><span class="tag">Python</span><span class="tag">Tableau</span></div>
-          <div class="links"><a href="https://github.com/adhuss17895/Real-Estate-Housing-Price-Prediction-Analysis" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a></div>
-        </article>
-      </div>
+        </div>
+        <div class="results">
+          <div class="result"><b>Rules passing</b><p>2 of 14 before the fix, 9 of 14 after. The 5 still failing are source issues, open with the source owner.</p></div>
+          <div class="result"><b>Currencies reconciled</b><p>0 of 9 before the fix, 9 of 9 after.</p></div>
+          <div class="result"><b>USD misstated in target</b><p>$224,518 before the fix, $0 after.</p></div>
+        </div>
+      </article>
     </div>
   </section>
 
-  <!-- 03 · Building now -->
-  <section id="building">
-    <div class="wrap">
-      <div class="head">
-        <span class="kicker">03 / Building now</span>
-        <h2 data-split>Building now</h2>
-        <p>Five AI projects I'm building from scratch, each aimed at a problem I meet as a business systems analyst. They're planned work, so no results are claimed yet.</p>
-      </div>
-      <div class="build">
-        <article class="spot" data-reveal><span class="pill">Planned</span><h3>RCA Copilot</h3><p>An agent that takes a data-quality alert, checks lineage and recent changes, and drafts the likely root cause, fix and downstream impact for an analyst to confirm.</p><div class="tags"><span class="tag">Claude API</span><span class="tag">SQL</span><span class="tag">Tool use</span></div></article>
-        <article class="spot" data-reveal><span class="pill">Planned</span><h3>Story-to-UAT</h3><p>Turns user stories and BRDs into acceptance criteria, UAT scenarios and a traceability matrix, scored against an evaluation set.</p><div class="tags"><span class="tag">Structured outputs</span><span class="tag">Evals</span></div></article>
-        <article class="spot" data-reveal><span class="pill">Planned</span><h3>Data-Sharing Policy Assistant</h3><p>Answers "can this vendor receive this data?" from governance policies with cited sources, and drafts the approval checklist.</p><div class="tags"><span class="tag">RAG</span><span class="tag">Vector search</span></div></article>
-        <article class="spot" data-reveal><span class="pill">Planned</span><h3>Payment Anomaly Explainer</h3><p>Flags unusual transactions in a public synthetic payments dataset and explains each flag in plain language for a risk analyst.</p><div class="tags"><span class="tag">scikit-learn</span><span class="tag">Claude API</span></div></article>
-        <article class="spot" data-reveal><span class="pill">Planned</span><h3>Ask the Warehouse</h3><p>Plain-English questions over a fintech data model, answered with SQL, with an evaluation suite that measures answer accuracy.</p><div class="tags"><span class="tag">Text-to-SQL</span><span class="tag">DuckDB</span><span class="tag">Evals</span></div></article>
-      </div>
-      <p class="note">Each project will ship with a public repository, a short demo and a write-up of what worked and what didn't.</p>
-    </div>
-  </section>
-
-  <!-- 04 · Experience -->
+  <!-- 03 · Experience -->
   <section id="experience">
     <div class="wrap">
-      <div class="head"><span class="kicker">04 / Experience</span><h2 data-split>Experience</h2></div>
+      <div class="head"><span class="kicker">03 / Experience</span><h2 data-split>Experience</h2></div>
       <div class="timeline">
         <span class="timeline__fill" aria-hidden="true"></span>
         <article class="job" data-reveal>
@@ -345,11 +231,11 @@
     </div>
   </section>
 
-  <!-- 05 · Skills & Education -->
+  <!-- 04 · Skills & Education -->
   <section id="skills">
     <div class="wrap two">
       <div>
-        <div class="head"><span class="kicker">05 / Skills</span><h2 data-split>Skills</h2></div>
+        <div class="head"><span class="kicker">04 / Skills</span><h2 data-split>Skills</h2></div>
         <div class="skills">
           <div data-reveal><span class="label">Product &amp; analysis</span><div class="chips"><span class="chip">Requirements &amp; root-cause analysis</span><span class="chip">BRD &amp; FRD</span><span class="chip">User stories &amp; acceptance criteria</span><span class="chip">UAT &amp; release sign-off</span><span class="chip">Impact analysis</span><span class="chip">Agile / Scrum</span></div></div>
           <div data-reveal><span class="label">Risk &amp; governance</span><div class="chips"><span class="chip">Data governance</span><span class="chip">Third-party data</span><span class="chip">Data quality</span><span class="chip">Risk &amp; compliance</span></div></div>
@@ -358,7 +244,7 @@
         </div>
       </div>
       <div>
-        <div class="head"><span class="kicker">06 / Education</span><h2 data-split>Education</h2></div>
+        <div class="head"><span class="kicker">05 / Education</span><h2 data-split>Education</h2></div>
         <div class="edu">
           <div data-reveal><b>Master's, Embedded &amp; Wireless Systems</b><small>Maynooth University, Ireland · 2017–2018</small></div>
           <div data-reveal><b>B.E., Electronics &amp; Communication Engineering</b><small>Easwari Engineering College (Anna University) · 2013–2017</small></div>
@@ -369,12 +255,12 @@
     </div>
   </section>
 
-  <!-- 07 · Contact: the pipeline signs off here -->
+  <!-- 06 · Contact: the pipeline signs off here -->
   <section id="contact">
     <div class="wrap">
       <div class="contact spot">
         <div>
-          <span class="kicker kicker--signoff"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="draw" d="M3.5 8.5l3 3 6-7"/></svg>05 · Sign off</span>
+          <span class="kicker kicker--signoff"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="draw" d="M3.5 8.5l3 3 6-7"/></svg>06 · Sign off</span>
           <h2 class="contact__title" data-split>Let's talk.</h2>
           <p>Hiring for a business systems analyst, business analyst or product owner in fintech or data platforms? Email me, or connect on LinkedIn. My project code is on GitHub.</p>
         </div>
@@ -393,12 +279,11 @@
 </main>
 
 <footer>
-  <div class="wrap"><span>Adhitya Ramesh · Chennai, India</span><span>Updated November 2026</span></div>
+  <div class="wrap"><span>Adhitya Ramesh · Chennai, India</span><span>Updated December 2026</span></div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
 <script src="main.js" defer></script>
 </body>
