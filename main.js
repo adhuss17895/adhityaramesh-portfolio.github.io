@@ -71,23 +71,6 @@
   show(0);
   if (!reduce) setInterval(() => { if (!paused && !document.hidden) show((cur + 1) % steps.length); }, 3400);
 
-  /* ---------- Project filters (Flip-animated when available) ---------- */
-  const chips = $$('.fchip'), cards = $$('#project-grid article');
-  chips.forEach((chip) => chip.addEventListener('click', () => {
-    const f = chip.dataset.filter;
-    const state = motion && window.Flip ? Flip.getState(cards) : null;
-    chips.forEach((c) => c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'));
-    cards.forEach((card) => { card.hidden = !(f === 'all' || card.dataset.cat.split(' ').includes(f)); });
-    if (state) {
-      Flip.from(state, {
-        duration: .6, ease: 'power3.inOut', absolute: true, scale: true,
-        onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, duration: .5, ease: 'power3.out' }),
-        onLeave: (els) => gsap.to(els, { opacity: 0, scale: .94, duration: .3 }),
-        onComplete: () => ScrollTrigger.refresh()
-      });
-    }
-  }));
-
   /* ---------- Card spotlight ---------- */
   $$('.spot').forEach((el) => el.addEventListener('pointermove', (e) => {
     const r = el.getBoundingClientRect();
@@ -142,7 +125,7 @@
 
   /* ================= Motion ================= */
   root.classList.add('is-motion');
-  gsap.registerPlugin(ScrollTrigger, ...(window.Flip ? [Flip] : []));
+  gsap.registerPlugin(ScrollTrigger);
   const EASE = 'expo.out';
 
   /* Smooth scroll */
@@ -287,11 +270,6 @@
     onEnter: (els) => gsap.from(els, { y: 40, opacity: 0, duration: 1, stagger: .08, ease: EASE, overwrite: true, clearProps: 'transform' })
   });
   $$('.chips').forEach((c) => gsap.from(c.children, { y: 14, opacity: 0, duration: .6, stagger: .03, ease: 'power3.out', scrollTrigger: { trigger: c, start: 'top 92%' } }));
-
-  /* Rezmate pipe draws in */
-  const link = $('.pipe .link');
-  gsap.fromTo(link, { strokeDasharray: 416, strokeDashoffset: 416 }, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut', scrollTrigger: { trigger: '.pipe', start: 'top 90%' } });
-  gsap.from('.pipe .node', { scale: 0, transformOrigin: 'center', duration: .6, stagger: .15, ease: 'back.out(2)', scrollTrigger: { trigger: '.pipe', start: 'top 90%' } });
 
   /* ---------- Work: pinned horizontal scene on wide screens ---------- */
   const mm = gsap.matchMedia();
