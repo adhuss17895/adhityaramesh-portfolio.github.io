@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study: Payments data-quality audit · Adhitya Ramesh</title>
+<meta name="description" content="Case study: a data-quality audit of 3.48 million real NYC taxi payment records, written up as a product brief with context, business requirements, success metrics, findings and recommendations.">
+<meta name="theme-color" content="#070D11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="dashboard/dashboard.css">
+<link rel="stylesheet" href="case.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="back" href="../../#projects">← Adhitya Ramesh</a>
+    <nav class="toc-top" aria-label="Project links">
+      <a class="back" href="dashboard/">Dashboard</a>
+      <a class="back" href="https://github.com/adhuss17895/payments-dq-control-tower" target="_blank" rel="noopener">Code ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap case">
+  <section class="case-hero">
+    <p class="kicker">Case study · Data quality · 2026</p>
+    <h1>Can finance trust a month of payment data?</h1>
+    <p class="lede">I took one full month of real, publicly published taxi payment records from New York City, 3.48 million transactions worth $89 million, and audited them the way a finance data team would before reporting revenue. This page explains why, what it had to deliver, how I measured success, and what I found.</p>
+    <dl class="facts">
+      <div><dt>My role</dt><dd>Data analyst / business analyst (solo project)</dd></div>
+      <div><dt>Dataset</dt><dd>NYC TLC yellow taxi trips, January 2025</dd></div>
+      <div><dt>Tools</dt><dd>SQL, dbt, DuckDB, Python</dd></div>
+      <div><dt>Deliverables</dt><dd>Requirements, 18 automated checks, trusted revenue table, dashboard</dd></div>
+    </dl>
+    <div class="cta">
+      <a class="btn" href="dashboard/">Open the dashboard</a>
+      <a class="btn ghost" href="https://github.com/adhuss17895/payments-dq-control-tower" target="_blank" rel="noopener">See the code ↗</a>
+    </div>
+  </section>
+
+  <nav class="toc" aria-label="On this page">
+    <a href="#tldr">Summary</a><a href="#why">Why</a><a href="#data">Dataset</a><a href="#brd">Requirements</a><a href="#metrics">Success metrics</a><a href="#approach">Approach</a><a href="#findings">Findings</a><a href="#outcome">Outcome</a>
+  </nav>
+
+  <section id="tldr" class="block">
+    <h2>Summary</h2>
+    <div class="kpis">
+      <div class="kpi bad"><b>32%</b><span>of trips: the itemised charges don't add up to the total paid</span></div>
+      <div class="kpi warn"><b>−$225k</b><span>in refunds with no original sale behind them</span></div>
+      <div class="kpi good"><b>$89.22M</b><span>trusted January revenue, reconciled to the source to the cent</span></div>
+    </div>
+    <p>The main insight: two large errors run in opposite directions, so they almost cancel out. A revenue figure built by adding up the line items is off by only $0.12M, which looks like rounding, but the line items are wrong on a third of all trips ($3.36M of gross error). Rather than adjusting the formula, the fix is to agree on a definition: revenue comes from the total charged, and line items are used for analysis only.</p>
+  </section>
+
+  <section id="why" class="block">
+    <h2>1. Why I built this</h2>
+    <div class="two">
+      <div>
+        <h3>The business problem</h3>
+        <p>Any company that collects money through partners (payment processors, marketplaces, aggregators) receives transaction files it didn't create. Finance reports revenue from those files. If a partner defines a field differently, sends a refund without the original sale, or sends records from outside the period, the revenue number is wrong. Usually nobody notices, because the totals look plausible.</p>
+      </div>
+      <div>
+        <h3>Why this project</h3>
+        <p>Data analyst and data-quality roles ask for exactly this: SQL, dbt, reconciliation, root-cause analysis and clear communication with stakeholders. My earlier version of this project used synthetic data with defects I planted myself, so its results were predictable. Here I wanted real, messy data where I didn't know the answers in advance.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="data" class="block">
+    <h2>2. The dataset</h2>
+    <p>The <a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page" target="_blank" rel="noopener">NYC Taxi &amp; Limousine Commission</a> publishes every yellow taxi trip each month. Each record is a payment: a fare plus extras, taxes, tip, tolls and surcharges, and a total charged to the passenger.</p>
+    <div class="table-wrap">
+      <table>
+        <caption class="sr">Dataset facts</caption>
+        <tbody>
+          <tr><th scope="row">File</th><td><code>yellow_tripdata_2025-01.parquet</code> (59 MB), used exactly as published</td></tr>
+          <tr><th scope="row">Size</th><td>3,475,226 records, $89,005,026.80 charged, 19 columns</td></tr>
+          <tr><th scope="row">Who sends it</th><td>Four technology vendors, each submitting its own taxis' trips: Creative Mobile Technologies, Curb Mobility, Myle Technologies and Helix</td></tr>
+          <tr><th scope="row">Rulebook</th><td>The TLC's yellow trip data dictionary: what each field means, valid codes, and rules such as "cash tips are not included"</td></tr>
+          <tr><th scope="row">Why it's a good stand-in for payments</th><td>Several partners send the same feed, with refunds (negative charges), fees that change over time (the congestion-pricing fee started on 5 January 2025), and many payment types</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="brd" class="block">
+    <h2>3. Business requirements (BRD)</h2>
+    <p class="muted">Scenario: I act as the data analyst for a finance team that will report January revenue from this feed. The stakeholders below are roles, not real people.</p>
+
+    <h3>Objective</h3>
+    <p>Deliver a January revenue figure that finance can sign off on. Every exception must be explained, assigned to an owner and traceable to individual records, and the checks must be automated so they run on every future file.</p>
+
+    <h3>Stakeholders</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Role</th><th scope="col">Needs</th></tr></thead>
+        <tbody>
+          <tr><td>Finance / revenue reporting</td><td>One trusted revenue number per day that ties back to the source</td></tr>
+          <tr><td>Data engineering</td><td>Automated checks that fail the build if the numbers stop reconciling</td></tr>
+          <tr><td>Vendor management</td><td>A list of problems per vendor, with examples, to raise with each partner</td></tr>
+          <tr><td>Data / business analyst (me)</td><td>Agreed field definitions and a clear owner for each issue</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Scope</h3>
+    <div class="two">
+      <div><p><b>In scope</b></p><ul><li>All January 2025 yellow taxi records</li><li>Checks for validity, completeness, consistency, uniqueness and accuracy</li><li>Reconciliation from source to revenue report</li><li>Root cause and owner for each issue</li></ul></div>
+      <div><p><b>Out of scope</b></p><ul><li>Correcting vendor data (we report it; vendors fix it)</li><li>Green taxis, ride-share and other months</li><li>Zone-level fee rules, which need a lookup file not used here</li></ul></div>
+    </div>
+
+    <h3>Requirements and acceptance criteria</h3>
+    <div class="table-wrap">
+      <table class="reqs">
+        <thead><tr><th scope="col">ID</th><th scope="col">Requirement</th><th scope="col">Accepted when</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">BR-1</td><td>Every source record ends up either in trusted revenue or in quarantine, never both and never lost</td><td>Record count and dollar total match the source exactly</td><td><span class="pill PASS">Met</span></td></tr>
+          <tr><td class="mono">BR-2</td><td>Revenue uses one agreed definition</td><td>Revenue = total charged (the dictionary's authoritative field), not the sum of line items</td><td><span class="pill PASS">Met</span></td></tr>
+          <tr><td class="mono">BR-3</td><td>Records that would distort revenue are held back, with a reason</td><td>Each quarantined record has exactly one reason from an agreed list</td><td><span class="pill PASS">Met</span></td></tr>
+          <tr><td class="mono">BR-4</td><td>Each data-quality issue has an owner, a priority and a tolerance</td><td>All 18 checks carry these, and failing records are stored by trip ID</td><td><span class="pill PASS">Met</span></td></tr>
+          <tr><td class="mono">BR-5</td><td>The daily revenue report ties to trusted records</td><td>Zero differences, day by day</td><td><span class="pill PASS">Met</span></td></tr>
+          <tr><td class="mono">BR-6</td><td>Results can be rebuilt and verified by someone else</td><td>One command rebuilds everything, and independent tests recompute the headline numbers from the raw file</td><td><span class="pill PASS">Met</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Assumptions</h3>
+    <ul>
+      <li>The total charged (<code>total_amount</code>) is correct as billed; the line items are the vendor's breakdown of it.</li>
+      <li>A refund is genuine only if the same vendor also sent the original sale (same trip times and zones, opposite amount).</li>
+      <li>Nothing is deleted. Suspect records are quarantined so they can be reviewed and released.</li>
+    </ul>
+  </section>
+
+  <section id="metrics" class="block">
+    <h2>4. Success metrics</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Metric</th><th scope="col">Definition</th><th scope="col" class="num">Target</th><th scope="col" class="num">Result</th></tr></thead>
+        <tbody>
+          <tr><td>Reconciliation</td><td>Source records and dollars accounted for in revenue plus quarantine</td><td class="num">100%</td><td class="num good-t">100%, to the cent</td></tr>
+          <tr><td>Report accuracy</td><td>Days on which the daily revenue report differs from trusted records</td><td class="num">0</td><td class="num good-t">0</td></tr>
+          <tr><td>Exceptions explained</td><td>Share of line-item mismatches traced to a named cause</td><td class="num">≥ 90%</td><td class="num good-t">94%</td></tr>
+          <tr><td>Ownership</td><td>Checks with an owner, priority and tolerance</td><td class="num">100%</td><td class="num good-t">18 of 18</td></tr>
+          <tr><td>Traceability</td><td>Flagged records that can be listed by trip ID</td><td class="num">100%</td><td class="num good-t">100%</td></tr>
+          <tr><td>Independent verification</td><td>Headline numbers recomputed from the raw file, outside the pipeline</td><td class="num">All pass</td><td class="num good-t">10 of 10</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="approach" class="block">
+    <h2>5. Approach</h2>
+    <ol class="steps">
+      <li><b>Profile</b><span>Explored the raw file with SQL to learn what normal looks like: value ranges, code counts, nulls, and whether the line items add up. I checked every rule against the TLC data dictionary.</span></li>
+      <li><b>Define</b><span>Wrote the requirements above. Most importantly, I agreed that revenue comes from the total charged.</span></li>
+      <li><b>Check</b><span>Built 15 data checks as dbt tests (for example, "drop-off before pickup" or "congestion fee charged before 5 January"). Each check stores its failing records.</span></li>
+      <li><b>Explain</b><span>Traced each failure to a cause and an owner. For example, I proved that one vendor's mismatch disappears exactly when its fees aren't counted twice.</span></li>
+      <li><b>Contain</b><span>Quarantined 11,361 records that would distort revenue, each with a reason. The rest became trusted revenue.</span></li>
+      <li><b>Prove</b><span>Added three contract checks that fail the build if revenue stops reconciling, plus ten independent tests run against the raw file.</span></li>
+    </ol>
+  </section>
+
+  <section id="findings" class="block">
+    <h2>6. Findings</h2>
+    <div class="findings">
+      <article class="finding"><div class="big">570,481</div><h3>Trips where one vendor counts fees twice</h3><p><b>Evidence:</b> For Creative Mobile Technologies, the line items exceed the total by exactly the congestion and congestion-pricing fees. Once those aren't counted twice, every one of these trips matches.</p><p><b>Impact:</b> Line items overstate revenue by $1.71M.</p><p class="act"><b>Recommendation:</b> Agree one definition of the "extra" field with every vendor.</p><span class="own">Owner: data analyst + vendor</span></article>
+      <article class="finding"><div class="big">540,149</div><h3>Flex-fare trips arrive incomplete</h3><p><b>Evidence:</b> 15.5% of all records have no passenger count, rate code, congestion fee or airport fee.</p><p><b>Impact:</b> Their line items fall $1.51M short of what passengers paid.</p><p class="act"><b>Recommendation:</b> Use the total charged; ask vendors to itemise flex fares.</p><span class="own">Owner: vendor (mostly Curb Mobility)</span></article>
+      <article class="finding"><div class="big">−$225k</div><h3>Refunds with no original sale</h3><p><b>Evidence:</b> 51,842 refunds match an original sale. 11,195 don't.</p><p><b>Impact:</b> Left in, they would cut January revenue by $225k.</p><p class="act"><b>Recommendation:</b> Quarantine them and ask the vendor for the original trips.</p><span class="own">Owner: vendor (Curb Mobility)</span></article>
+      <article class="finding"><div class="big">756</div><h3>Rule breaks in the feed</h3><p><b>Evidence:</b> 401 trips carry the congestion-pricing fee before it existed. 189 cash trips record a tip, which the dictionary says can't be captured. 166 trips end before they start, last over 24 hours, or fall outside January.</p><p class="act"><b>Recommendation:</b> Raise them with the vendors and quarantine the impossible timestamps.</p><span class="own">Owner: vendor</span></article>
+    </div>
+  </section>
+
+  <section id="outcome" class="block">
+    <h2>7. Outcome and next steps</h2>
+    <div class="two">
+      <div>
+        <h3>Delivered</h3>
+        <ul>
+          <li>Trusted January revenue of <b>$89,223,185.09</b> across 3,463,865 trips</li>
+          <li>11,361 quarantined records (−$218,158), each with a reason</li>
+          <li>An issue list per vendor, with owners and example trip IDs</li>
+          <li>18 automated checks that run with one command on every new file</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What I'd do next</h3>
+        <ul>
+          <li>Run the same checks on several months to track each vendor's trend</li>
+          <li>Add the zone lookup so the congestion-pricing fee can be checked by location</li>
+          <li>Investigate the remaining 6% of mismatches (66,562 trips) with the vendors</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cta">
+      <a class="btn" href="dashboard/">Explore the dashboard</a>
+      <a class="btn ghost" href="https://github.com/adhuss17895/payments-dq-control-tower" target="_blank" rel="noopener">Read the code ↗</a>
+      <a class="btn ghost" href="../dq-control-tower/dashboard/">Earlier controlled test (synthetic)</a>
+    </div>
+    <p class="note">This is an independent personal portfolio project using public data. It is not affiliated with or endorsed by the TLC or any vendor named.</p>
+  </section>
+</main>
+<footer class="wrap foot"><p>Built by <a href="../../">Adhitya Ramesh</a>.</p></footer>
+</body>
+</html>
