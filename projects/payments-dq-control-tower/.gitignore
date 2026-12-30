@@ -1,7 +1,0 @@
-.venv/
-target/
-logs/
-data/raw/
-__pycache__/
-*.duckdb
-*.duckdb.wal
