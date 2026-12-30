@@ -38,14 +38,7 @@
 
   /* ---------- Trace widget: auto-advance, pause on hover, click pins ---------- */
   const steps = $$('.trace li');
-  const DETAILS = [
-    'Example: a long-running gap in customer-interaction data. I traced it back to the source system where the data was lost.',
-    'I write what must change and where in the code, so engineering builds the right fix the first time.',
-    'Before anything ships I list the downstream tables, reports and teams it touches, including how many historical records need reprocessing.',
-    "I review engineering's UAT test cases and results against the acceptance criteria, and send back anything that misses.",
-    'Release sign-off, then a clear status and risk update for leadership in the weekly review.'
-  ];
-  const detail = $('#detail'), meter = $('#meter');
+  const meter = $('#meter');
   let cur = 0, paused = false;
   function show(i) {
     cur = i;
@@ -54,11 +47,7 @@
       li.classList.toggle('passed', j < i);
       li.setAttribute('aria-pressed', j === i ? 'true' : 'false');
     });
-    const t = document.createElement('b');
-    t.textContent = String(i + 1).padStart(2, '0') + ' · ' + steps[i].querySelectorAll('b')[1].textContent;
-    detail.replaceChildren(t, document.createTextNode(DETAILS[i]));
     meter.style.width = ((i + 1) / steps.length * 100) + '%';
-    if (motion) gsap.fromTo(detail, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .4, ease: 'power3.out' });
   }
   steps.forEach((li, i) => {
     li.tabIndex = 0; li.setAttribute('role', 'button');
@@ -202,26 +191,15 @@
     $('.hero').addEventListener('pointermove', (e) => { gx(e.clientX * .5); gy(e.clientY * .5); });
   }
 
-  /* ---------- Load sequence → hero entrance ---------- */
+  /* ---------- Hero entrance ---------- */
   const heroWords = split($('.hero__title'));
   gsap.set(heroWords, { yPercent: 110 });
   gsap.set('[data-hero]', { opacity: 0, y: 24 });
   gsap.set('.top', { yPercent: -100 });
 
-  const seen = sessionStorage.getItem('ar-loaded');
   const tl = gsap.timeline({ defaults: { ease: EASE } });
-  if (!seen) {
-    const num = $('#loader-num'), counter = { v: 0 };
-    tl.to(counter, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => { num.textContent = String(Math.round(counter.v)).padStart(2, '0'); } })
-      .to('.loader__bar i', { scaleX: 1, duration: 1.1, ease: 'power2.inOut' }, 0)
-      .to('.loader__inner', { y: -30, opacity: 0, duration: .5, ease: 'power3.in' })
-      .to('.loader', { clipPath: 'inset(0 0 100% 0)', duration: .8, ease: 'expo.inOut' }, '-=.15');
-    sessionStorage.setItem('ar-loaded', '1');
-  } else {
-    gsap.set('.loader', { display: 'none' });
-  }
   tl.add(() => root.classList.add('is-ready'))
-    .to(heroWords, { yPercent: 0, duration: 1.2, stagger: .045 }, seen ? 0 : '-=.35')
+    .to(heroWords, { yPercent: 0, duration: 1.2, stagger: .045 }, 0)
     .to('[data-hero]', { opacity: 1, y: 0, duration: 1, stagger: .1 }, '<.35')
     .to('.top', { yPercent: 0, duration: .9, clearProps: 'transform' }, '<.2')
     .from('.scroll-cue', { opacity: 0, duration: .8 }, '<.4');
@@ -240,19 +218,6 @@
     });
   });
   gsap.from('.stat', { y: 30, opacity: 0, duration: 1, stagger: .08, ease: EASE, scrollTrigger: { trigger: '.stats', start: 'top 88%' } });
-
-  /* ---------- Marquee driven by scroll velocity ---------- */
-  const track = $('.marquee__track');
-  track.classList.add('is-driven');
-  let mX = 0, vel = 0;
-  const half = () => track.scrollWidth / 2;
-  gsap.ticker.add(() => {
-    const v = lenis ? lenis.velocity : 0;
-    vel += (v - vel) * .1;
-    mX -= .6 + Math.abs(vel) * .35;
-    if (-mX >= half()) mX += half();
-    gsap.set(track, { x: mX, skewX: gsap.utils.clamp(-8, 8, -vel * .4) });
-  });
 
   /* ---------- Section headings ---------- */
   $$('main > section:not(.hero) [data-split]').forEach((h) => {
