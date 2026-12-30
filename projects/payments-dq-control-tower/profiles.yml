@@ -1,0 +1,7 @@
+payments_dq:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "target/payments_dq.duckdb"
+      threads: 4

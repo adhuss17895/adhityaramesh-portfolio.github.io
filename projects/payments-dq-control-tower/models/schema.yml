@@ -1,0 +1,24 @@
+version: 2
+models:
+  - name: stg_trips
+    description: One row per record in the TLC yellow taxi file (January 2025).
+    columns:
+      - name: trip_id
+        data_tests: [unique, not_null]
+  - name: fct_trip_revenue
+    description: Revenue-eligible trips after quarantine.
+    columns:
+      - name: trip_id
+        data_tests:
+          - unique
+          - not_null
+  - name: qtn_trips
+    description: Records held back from revenue, with a reason.
+    columns:
+      - name: reason
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['duplicate record', 'pickup outside reporting period', 'dropoff before pickup',
+                         'trip longer than 24 hours', 'reversal with no original charge', 'unknown payment type']
