@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can finance trust a month of taxi payments? · Payments DQ Control Tower</title>
+<meta name="description" content="A data-quality audit of 3.48 million real NYC yellow taxi payment records (January 2025) with dbt and DuckDB: what is wrong, how much money it touches, who owns it, and the controls that keep revenue reporting right.">
+<meta name="theme-color" content="#070D11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="back" href="https://adhuss17895.github.io/adhityaramesh-portfolio.github.io/#projects">← Adhitya Ramesh</a>
+    <a class="back" href="https://github.com/adhuss17895/adhityaramesh-portfolio.github.io/tree/main/projects/payments-dq-control-tower" target="_blank" rel="noopener">Code on GitHub ↗</a>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="hero">
+    <p class="kicker">Data-quality audit · real public data · dbt + DuckDB</p>
+    <h1>Can finance trust a month of taxi payments?</h1>
+    <p class="lede" id="lede"></p>
+    <div class="kpis" id="kpis"></div>
+    <p class="note">Data: NYC Taxi &amp; Limousine Commission yellow taxi trip records, January 2025, as published. Independent personal analysis; not affiliated with or endorsed by the TLC.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-gap">
+    <div class="panel__head">
+      <h2 id="h-gap">Why the line items don't add up to the total</h2>
+      <p id="gap-sub"></p>
+    </div>
+    <div id="gapchart" class="gapchart"></div>
+    <p class="callout" id="gap-callout"></p>
+  </section>
+
+  <section aria-labelledby="h-find">
+    <h2 id="h-find" class="section-title">What I found</h2>
+    <div class="findings" id="findings"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-flow">
+    <div class="panel__head">
+      <h2 id="h-flow">Where every dollar ends up</h2>
+      <p>The feed reconciles exactly to trusted revenue plus a quarantine that holds records for investigation. Nothing is deleted.</p>
+    </div>
+    <div class="flow" id="flow"></div>
+    <div class="table-wrap">
+      <table id="qtn">
+        <caption class="sr">Quarantined records by reason</caption>
+        <thead><tr><th scope="col">Held back because</th><th scope="col" class="num">Records</th><th scope="col" class="num">Amount</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-checks">
+    <div class="panel__head">
+      <h2 id="h-checks">All checks</h2>
+      <p>Each check is a dbt test with an owner, a priority and a tolerance. Source checks warn and route to the vendor; contract checks must pass or the build fails. Select a row for the SQL.</p>
+    </div>
+    <div class="table-wrap">
+      <table id="checks" class="clickable">
+        <caption class="sr">All data-quality checks</caption>
+        <thead><tr><th scope="col">Check</th><th scope="col">What it looks for</th><th scope="col">Layer</th><th scope="col" class="num">Records</th><th scope="col" class="num">Share</th><th scope="col">Mostly from</th><th scope="col">Result</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="detail" class="detail" hidden tabindex="-1"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-how">
+    <div class="panel__head"><h2 id="h-how">How it works</h2></div>
+    <ol class="steps">
+      <li><b>Load</b><span>The month's parquet file (3.48M records) into DuckDB through a dbt staging model. Nothing is changed at this step.</span></li>
+      <li><b>Check</b><span>15 data checks across validity, completeness, consistency, uniqueness and accuracy, written as dbt tests. Failing records are stored, so every number can be traced to trip IDs.</span></li>
+      <li><b>Explain</b><span>Each failure gets a cause and an owner. Example: one vendor fills <code>extra</code> differently, which is a field-definition issue, not bad arithmetic.</span></li>
+      <li><b>Contain</b><span>Records that would distort revenue go to quarantine with a reason. Revenue is taken from the authoritative <code>total_amount</code>, never rebuilt from line items.</span></li>
+      <li><b>Prove</b><span>Three contract tests must pass: feed = revenue + quarantine (count and dollars), the daily report ties to trusted trips, and no orphan reversal reaches revenue. Ten more tests recompute the headline numbers from the raw file.</span></li>
+    </ol>
+    <p class="note">Method first proven on a controlled synthetic dataset with planted defects: <a href="https://adhuss17895.github.io/adhityaramesh-portfolio.github.io/projects/dq-control-tower/dashboard/">see the controlled test</a>.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Rebuild with <code>python run.py</code>. Built by <a href="https://adhuss17895.github.io/adhityaramesh-portfolio.github.io/">Adhitya Ramesh</a>.</p>
+</footer>
+<noscript><p class="wrap">This page needs JavaScript to draw its numbers. The raw results are in <code>results/results.json</code> in the repository.</p></noscript>
+<script src="data.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

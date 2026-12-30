@@ -1,0 +1,29 @@
+name: payments_dq
+version: "1.0.0"
+config-version: 2
+profile: payments_dq
+
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target"]
+
+vars:
+  raw_path: "data/raw/yellow_tripdata_2025-01.parquet"
+  period_start: "2025-01-01"
+  period_end: "2025-02-01"
+  cbd_fee_start: "2025-01-05"
+
+models:
+  payments_dq:
+    staging:
+      +materialized: table
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+
+data_tests:
+  payments_dq:
+    +store_failures: true
+    +schema: dq_failures

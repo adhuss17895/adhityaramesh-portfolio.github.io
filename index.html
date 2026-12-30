@@ -139,21 +139,21 @@
       <div class="head">
         <span class="kicker">02 / Projects</span>
         <h2 data-split>A project I built</h2>
-        <p>Built on synthetic data, with public code and a live dashboard.</p>
+        <p>Built on real public data, with public code and a live dashboard.</p>
       </div>
 
       <article class="feature spot" data-reveal>
         <div>
           <span class="label">Data quality · 2026</span>
           <h3>Payments DQ control tower</h3>
-          <p>14 SQL rules across six data-quality dimensions check a payments feed from source to settlement report. Each failure is traced to the layer where it started, and closes only when a re-run proves the fix.</p>
-          <div class="tags"><span class="tag">SQL</span><span class="tag">Python</span><span class="tag">SQLite</span><span class="tag">Data quality</span><span class="tag">Reconciliation</span></div>
-          <div class="links"><a href="projects/dq-control-tower/dashboard/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3z"/><path d="M3 9h18M9 21V9"/></svg>Live dashboard</a><a href="https://github.com/adhuss17895/adhityaramesh-portfolio.github.io/tree/main/projects/dq-control-tower" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a></div>
+          <p>An audit of 3.48 million real NYC taxi payment records (January 2025, $89M). dbt tests find where the numbers break, trace each break to a cause and an owner, quarantine what would distort revenue, and prove the feed reconciles to the cent. <a href="projects/dq-control-tower/dashboard/">Method first proven on a controlled synthetic test.</a></p>
+          <div class="tags"><span class="tag">SQL</span><span class="tag">dbt</span><span class="tag">DuckDB</span><span class="tag">Python</span><span class="tag">Data quality</span><span class="tag">Reconciliation</span></div>
+          <div class="links"><a href="projects/payments-dq-control-tower/dashboard/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3z"/><path d="M3 9h18M9 21V9"/></svg>Live dashboard</a><a href="https://github.com/adhuss17895/adhityaramesh-portfolio.github.io/tree/main/projects/payments-dq-control-tower" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg>Code</a></div>
         </div>
         <div class="results">
-          <div class="result"><b>Rules passing</b><p>2 of 14 before the fix, 9 of 14 after. The other 5 are source issues, left open for the source owner.</p></div>
-          <div class="result"><b>USD misstated in target</b><p>$224,518 before the fix, $0 after.</p></div>
-          <div class="result"><b>Missing payments</b><p>89 before the fix, 0 after.</p></div>
+          <div class="result"><b>Line items wrong on 32% of trips</b><p>$3.36M of gross error that nets to just $0.12M: one vendor counts congestion fees twice, while flex-fare trips arrive without them.</p></div>
+          <div class="result"><b>Refunds with no original sale</b><p>11,195 records, −$225k, held in quarantine for the vendor to explain.</p></div>
+          <div class="result"><b>Trusted revenue</b><p>$89.22M for January, reconciled to the feed to the cent. 18 dbt checks, 10 independent tests.</p></div>
         </div>
       </article>
     </div>
